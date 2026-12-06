@@ -1,67 +1,66 @@
-import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
+import matplotlib.pyplot as plt
 from sklearn.datasets import load_iris
+from sklearn.preprocessing import StandardScaler
+from scipy.cluster.hierarchy import dendrogram, linkage
+from sklearn.cluster import AgglomerativeClustering
+from sklearn.metrics import adjusted_rand_score
 
-# Load the Iris dataset
+# Task 1: Load and Explore Data
 iris = load_iris()
-X = iris.data  # Features
-y = iris.target  # True labels (species)
+X = iris.data
+y_true = iris.target
 feature_names = iris.feature_names
 
-print("Data shape:", X.shape)
-print("Feature names:", feature_names)
-print("Target classes:", iris.target_names)
+df = pd.DataFrame(X, columns=feature_names)
+print("Dataset Shape:", df.shape)
+print("\nFirst 5 rows:\n", df.head())
+print("\nMissing values:\n", df.isnull().sum())
+print("\nSummary statistics:\n", df.describe())
 
-from sklearn.preprocessing import StandardScaler
-
-# Standardize the data
+# Task 2: Data Preprocessing (Standardization)
 scaler = StandardScaler()
 X_scaled = scaler.fit_transform(X)
 
-from scipy.cluster.hierarchy import dendrogram, linkage
-
-# Compute the linkage matrix using Ward's method
+# Task 3: Create Dendrogram
 linked = linkage(X_scaled, method='ward')
 
-# Plot the dendrogram
-plt.figure(figsize=(10, 6))
-dendrogram(linked, orientation='top', distance_sort='descending')
-plt.title("Hierarchical Clustering Dendrogram (Iris Dataset)")
-plt.xlabel("Sample Index")
-plt.ylabel("Euclidean Distance (Ward)")
+plt.figure(figsize=(12, 6))
+dendrogram(
+    linked,
+    orientation='top',
+    distance_sort='descending',
+    show_leaf_counts=True
+)
+plt.title('Hierarchical Clustering Dendrogram (Ward Linkage)')
+plt.xlabel('Sample Index')
+plt.ylabel('Euclidean Distance')
+plt.tight_layout()
 plt.show()
 
+# Task 4: Apply Agglomerative Clustering
+agg_clustering = AgglomerativeClustering(n_clusters=3, metric='euclidean', linkage='ward')
+y_pred = agg_clustering.fit_predict(X_scaled)
 
-from sklearn.cluster import AgglomerativeClustering
-
-# Apply Agglomerative Clustering
-agg_cluster = AgglomerativeClustering(
-    n_clusters=3, metric="euclidean", linkage="ward"
-)
-cluster_labels = agg_cluster.fit_predict(X_scaled)
-
-print("Cluster labels generated for each sample:", cluster_labels[:10])
-
-
+# Task 5: Visualize Clusters (using the first two features)
 plt.figure(figsize=(8, 6))
-plt.scatter(
+scatter = plt.scatter(
     X_scaled[:, 0],
     X_scaled[:, 1],
-    c=cluster_labels,
-    cmap="viridis",
-    edgecolor="k",
-    s=50,
+    c=y_pred,
+    cmap='viridis',
+    edgecolors='k',
+    s=70
 )
-plt.title("Agglomerative Clustering Results (First Two Features)")
-plt.xlabel(f"Scaled {feature_names[0]}")
-plt.ylabel(f"Scaled {feature_names[1]}")
-plt.grid(True, linestyle="--", alpha=0.6)
+plt.title('Agglomerative Clustering on Iris Dataset (First Two Standardized Features)')
+plt.xlabel(f'{feature_names[0]} (standardized)')
+plt.ylabel(f'{feature_names[1]} (standardized)')
+plt.colorbar(scatter, label='Cluster Label')
+plt.grid(True, linestyle='--', alpha=0.5)
+plt.tight_layout()
 plt.show()
 
-from sklearn.metrics import adjusted_rand_score
-
-# Calculate Adjusted Rand Index
-ari = adjusted_rand_score(y, cluster_labels)
-print(f"Adjusted Rand Index (ARI): {ari:.4f}")
-
+# Task 6: Evaluation (Adjusted Rand Index)
+ari_score = adjusted_rand_score(y_true, y_pred)
+print(f"\nAdjusted Rand Index (ARI): {ari_score:.4f}")
