@@ -16,8 +16,7 @@ All **14 labs and activities** prescribed in the course manual are completed, co
 | **Course Title** | Machine Learning (Practical) |
 | **Course Code** | `AI-3202` |
 | **Credit Hours** | 01 CH (Practical) |
-| **Program** | BS Artificial Intelligence (5th Semester, Batch 2023) |
-| **Instructor** | Engr. Hamza Farooqui |
+| **Program** | BS Artificial Intelligence (5th Semester, Batch 2024) |
 | **University** | Dawood University of Engineering & Technology (DUET), Karachi |
 
 ---
